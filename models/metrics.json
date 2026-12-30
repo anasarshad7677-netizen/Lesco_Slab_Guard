@@ -1,0 +1,41 @@
+{
+  "selected_loss": "squared_error",
+  "candidates": {
+    "squared_error": {
+      "mae": 33.76,
+      "r2": 0.9832,
+      "slices": {
+        "protected_200": {
+          "rows": 42,
+          "mae": 11.0
+        },
+        "mid_201_500": {
+          "rows": 497,
+          "mae": 17.52
+        },
+        "heavy_501_plus": {
+          "rows": 461,
+          "mae": 53.34
+        }
+      }
+    },
+    "absolute_error": {
+      "mae": 39.31,
+      "r2": 0.9746,
+      "slices": {
+        "protected_200": {
+          "rows": 42,
+          "mae": 12.32
+        },
+        "mid_201_500": {
+          "rows": 497,
+          "mae": 18.61
+        },
+        "heavy_501_plus": {
+          "rows": 461,
+          "mae": 64.09
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,425 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>LESCO Slab Guard</title>
+  <style>
+    :root {
+      --bg: #0b1020;
+      --card: #121a30;
+      --card-2: #18233f;
+      --text: #eef2ff;
+      --muted: #9aa7c7;
+      --accent: #38bdf8;
+      --border: rgba(255, 255, 255, 0.1);
+    }
+    *, *::before, *::after { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+    }
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      padding: 16px 22px;
+      border-bottom: 1px solid var(--border);
+      background: rgba(18, 26, 48, 0.88);
+      position: sticky;
+      top: 0;
+      backdrop-filter: blur(8px);
+      z-index: 10;
+    }
+    .brand h1 { margin: 0; font-size: 18px; }
+    .brand p { margin: 2px 0 0; font-size: 12px; color: var(--muted); }
+    .presets { display: flex; flex-wrap: wrap; gap: 8px; }
+    button {
+      background: var(--card-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 8px 12px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 13px;
+    }
+    button:hover { border-color: var(--accent); }
+    button:disabled { opacity: 0.6; cursor: not-allowed; }
+    button.primary {
+      background: var(--accent);
+      color: #05101b;
+      font-weight: 700;
+      border: none;
+    }
+    main {
+      max-width: 1200px;
+      margin: 20px auto;
+      padding: 0 16px 40px;
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 18px;
+    }
+    @media (max-width: 900px) { main { grid-template-columns: 1fr; } }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 18px;
+      margin-bottom: 16px;
+    }
+    .card h2 { margin: 0 0 12px; font-size: 15px; }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+    @media (max-width: 600px) { .grid-2, .grid-3 { grid-template-columns: 1fr; } }
+    label { display: flex; flex-direction: column; gap: 5px; font-size: 12px; color: var(--muted); }
+    input, select {
+      background: var(--bg);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 10px;
+      font-size: 14px;
+      width: 100%;
+    }
+    .checks { display: flex; flex-wrap: wrap; gap: 14px; margin-top: 10px; }
+    .checks label { flex-direction: row; align-items: center; color: var(--text); }
+    .checks input { width: auto; }
+    .hint { font-size: 11px; color: var(--muted); margin-top: 6px; line-height: 1.45; }
+    .kpis { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .kpi { background: var(--card-2); padding: 14px; border-radius: 12px; }
+    .kpi .lbl { font-size: 12px; color: var(--muted); }
+    .kpi .val { font-size: 24px; font-weight: 800; margin-top: 4px; }
+    .badge {
+      display: inline-block;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      background: rgba(56, 189, 248, 0.16);
+      color: var(--accent);
+      margin-bottom: 10px;
+    }
+    .bar { height: 10px; border-radius: 999px; background: var(--bg); overflow: hidden; display: flex; margin: 10px 0; }
+    .bar span { height: 100%; transition: width 0.2s ease; }
+    .row {
+      display: flex;
+      justify-content: space-between;
+      font-size: 13px;
+      padding: 6px 0;
+      border-bottom: 1px solid var(--border);
+    }
+    .row:last-child { border-bottom: none; }
+    .actions { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 12px; }
+    .advice {
+      background: rgba(245, 158, 11, 0.12);
+      border: 1px solid rgba(245, 158, 11, 0.35);
+      padding: 12px;
+      border-radius: 10px;
+      font-size: 13px;
+      line-height: 1.5;
+      white-space: normal;
+      overflow-wrap: anywhere;
+    }
+    .status-msg {
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 8px;
+      white-space: normal;
+      overflow-wrap: anywhere;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <h1>LESCO Slab Guard</h1>
+      <p>ML + Mid-Cycle Pace + S.R.O. 279(I)/2026 Estimate</p>
+    </div>
+    <div class="presets">
+      <button type="button" onclick="applyPreset('protected')">Day 15 Protected</button>
+      <button type="button" onclick="applyPreset('summer')">Day 5 Summer AC</button>
+      <button type="button" onclick="applyPreset('winter')">Winter Non-Filer</button>
+      <button type="button" onclick="applyPreset('tou')">ToU 5kW+</button>
+    </div>
+  </header>
+
+  <main>
+    <div>
+      <div class="card">
+        <h2>Meter Cycle &amp; Tariff</h2>
+        <div class="grid-3">
+          <label>Current Units <input id="current_units" type="number" value="55" min="1" step="1" /></label>
+          <label>Day of Cycle <input id="day_of_cycle" type="number" value="5" min="1" max="31" /></label>
+          <label>Billing Days <input id="billing_days" type="number" value="30" min="28" max="31" /></label>
+        </div>
+        <div class="grid-2" style="margin-top:10px;">
+          <label>Prev Reading (Optional) <input id="prev_reading" type="number" placeholder="e.g. 1200" oninput="syncDiff()" /></label>
+          <label>Curr Reading (Optional) <input id="curr_reading" type="number" placeholder="e.g. 1255" oninput="syncDiff()" /></label>
+        </div>
+        <div class="grid-3" style="margin-top:10px;">
+          <label>Sanctioned kW <input id="sanctioned_kw" type="number" value="2" min="0.5" max="50" step="0.5" /></label>
+          <label>Season
+            <select id="season">
+              <option value="summer" selected>summer</option>
+              <option value="winter">winter</option>
+              <option value="spring_autumn">spring_autumn</option>
+            </select>
+          </label>
+          <label>Ambient Temp (°C) <input id="ambient_temp_c" type="number" value="38" step="0.5" /></label>
+        </div>
+        <div class="checks">
+          <label><input id="protected_eligible" type="checkbox" checked /> Protected</label>
+          <label><input id="lifeline_eligible" type="checkbox" /> Lifeline</label>
+          <label><input id="is_tax_filer" type="checkbox" checked /> Tax Filer</label>
+          <label><input id="use_tou" type="checkbox" /> ToU (5kW+)</label>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Core Appliances</h2>
+        <div class="grid-3">
+          <label>Household Size <input id="household_size" type="number" value="5" min="1" /></label>
+          <label>AC Count <input id="ac_count" type="number" value="1" min="0" /></label>
+          <label>AC Daily Hours <input id="ac_daily_hours" type="number" value="7" min="0" max="24" step="0.5" /></label>
+          <label>AC Tonnage <input id="ac_tonnage" type="number" value="1.5" min="0" max="5" step="0.5" /></label>
+          <label>AC Inverter (0/1) <input id="ac_is_inverter" type="number" value="1" min="0" max="1" /></label>
+          <label>AC Set Temp (°C) <input id="ac_set_temp_c" type="number" value="24" min="0" max="35" /></label>
+          <label>Fridge Size (cuft) <input id="fridge_size_cuft" type="number" value="12" min="0" /></label>
+          <label>Fridge Inverter (0/1) <input id="fridge_is_inverter" type="number" value="1" min="0" max="1" /></label>
+          <label>Fans Count <input id="fan_count" type="number" value="4" min="0" /></label>
+          <label>Fan Daily Hours <input id="fan_daily_hours" type="number" value="12" min="0" max="24" /></label>
+          <label>Fan Inverter (0/1) <input id="fan_is_inverter" type="number" value="0" min="0" max="1" /></label>
+          <label>LED Lights Count <input id="led_lights_count" type="number" value="10" min="0" /></label>
+          <label>LED Daily Hours <input id="led_lights_hours" type="number" value="8" min="0" max="24" /></label>
+          <label>Geyser Hours/Day <input id="electric_geyser_hours" type="number" value="0" min="0" max="24" step="0.5" /></label>
+          <label>Heater Hours/Day <input id="electric_heater_hours" type="number" value="0" min="0" max="24" step="0.5" /></label>
+        </div>
+        <div class="hint">Duty-cycle tip: Inverter AC aur fridge ke actual compressor run hours backend feature engineering mein handle hotay hain.</div>
+        <div class="actions">
+          <button id="predictBtn" class="primary" type="button" onclick="predict()">Estimate Bill</button>
+          <button type="button" onclick="copySummary()">Copy Summary</button>
+          <button type="button" onclick="window.print()">Print</button>
+        </div>
+        <div class="status-msg" id="statusMsg">Ready.</div>
+      </div>
+    </div>
+
+    <div>
+      <div class="card">
+        <div class="badge" id="slabBadge">Waiting for estimate...</div>
+        <div class="kpis">
+          <div class="kpi"><div class="lbl">Estimated Bill</div><div class="val" id="billVal">-</div></div>
+          <div class="kpi"><div class="lbl">Predicted EOM Units</div><div class="val" id="eomVal">-</div></div>
+        </div>
+        <div class="row" style="margin-top:12px;"><span>ML Monthly kWh</span><strong id="mlVal">-</strong></div>
+        <div class="row"><span>Predicted Daily Rate</span><strong id="paceVal">-</strong></div>
+        <div class="row"><span>200-Unit Countdown</span><strong id="c200Val">-</strong></div>
+        <div class="row"><span>300-Unit Countdown</span><strong id="c300Val">-</strong></div>
+      </div>
+
+      <div class="card">
+        <h2>Bill Breakdown</h2>
+        <div class="row"><span>Base Energy</span><strong id="bBase">-</strong></div>
+        <div class="row"><span>Fixed Charge</span><strong id="bFixed">-</strong></div>
+        <div class="row"><span>Adjustments</span><strong id="bAdj">-</strong></div>
+        <div class="row"><span>Duty &amp; Taxes</span><strong id="bTax">-</strong></div>
+      </div>
+
+      <div class="card">
+        <h2>Input Load Share (Rough UI Estimate)</h2>
+        <div class="bar">
+          <span id="barAc" style="background:#38bdf8;width:40%"></span>
+          <span id="barFridge" style="background:#22c55e;width:20%"></span>
+          <span id="barFans" style="background:#f59e0b;width:20%"></span>
+          <span id="barLights" style="background:#a78bfa;width:20%"></span>
+        </div>
+        <div class="hint" id="shareText">AC --% · Fridge --% · Fans --% · Lights --%</div>
+      </div>
+
+      <div class="card">
+        <h2>Advice</h2>
+        <div class="advice" id="adviceBox">Run Estimate Bill to see slab-jump guidance.</div>
+      </div>
+    </div>
+  </main>
+
+  <script>
+    const val = id => document.getElementById(id).value;
+    const num = id => Number(val(id) || 0);
+    const chk = id => document.getElementById(id).checked;
+
+    function syncDiff() {
+      const p = document.getElementById("prev_reading").value;
+      const c = document.getElementById("curr_reading").value;
+      if (p !== "" && c !== "" && Number(c) > Number(p)) {
+        document.getElementById("current_units").value = Number(c) - Number(p);
+      }
+    }
+
+    function updateLoadShare() {
+      const ac = num("ac_count") * num("ac_tonnage") * num("ac_daily_hours") * (num("ac_is_inverter") ? 1.0 : 1.35) * 30;
+      const fridge = (num("fridge_size_cuft") > 0 ? (num("fridge_is_inverter") ? 38 : 65) : 0);
+      const fans = num("fan_count") * num("fan_daily_hours") * (num("fan_is_inverter") ? 1.05 : 2.25);
+      const lights = num("led_lights_count") * num("led_lights_hours") * 0.36;
+      const total = Math.max(1, ac + fridge + fans + lights);
+      const pAc = (ac / total * 100), pFr = (fridge / total * 100), pFa = (fans / total * 100), pLi = (lights / total * 100);
+      document.getElementById("barAc").style.width = pAc + "%";
+      document.getElementById("barFridge").style.width = pFr + "%";
+      document.getElementById("barFans").style.width = pFa + "%";
+      document.getElementById("barLights").style.width = pLi + "%";
+
+      const fanNote = (num("fan_count") > 0 && num("fan_daily_hours") === 0) ? " (Fan hours = 0)" : "";
+      document.getElementById("shareText").textContent =
+        `AC ${pAc.toFixed(0)}% · Fridge ${pFr.toFixed(0)}% · Fans ${pFa.toFixed(0)}% · Lights ${pLi.toFixed(0)}%${fanNote}`;
+    }
+
+    function applyPreset(name) {
+      const presets = {
+        protected: { current_units: 95, day_of_cycle: 15, season: "spring_autumn", ambient_temp_c: 26, ac_count: 0, ac_daily_hours: 0, electric_geyser_hours: 0, electric_heater_hours: 0, protected_eligible: true, is_tax_filer: true, use_tou: false, sanctioned_kw: 2 },
+        summer:    { current_units: 55, day_of_cycle: 5, season: "summer", ambient_temp_c: 39, ac_count: 1, ac_daily_hours: 8, electric_geyser_hours: 0, electric_heater_hours: 0, protected_eligible: true, is_tax_filer: true, use_tou: false, sanctioned_kw: 2 },
+        winter:    { current_units: 240, day_of_cycle: 18, season: "winter", ambient_temp_c: 14, ac_count: 0, ac_daily_hours: 0, electric_geyser_hours: 3, electric_heater_hours: 2, protected_eligible: false, is_tax_filer: false, use_tou: false, sanctioned_kw: 3 },
+        tou:       { current_units: 420, day_of_cycle: 20, season: "summer", ambient_temp_c: 37, ac_count: 2, ac_daily_hours: 9, electric_geyser_hours: 0, electric_heater_hours: 0, protected_eligible: false, is_tax_filer: true, use_tou: true, sanctioned_kw: 6 }
+      };
+      const p = presets[name];
+      if (!p) return;
+      document.getElementById("prev_reading").value = "";
+      document.getElementById("curr_reading").value = "";
+      for (const [k, v] of Object.entries(p)) {
+        const el = document.getElementById(k);
+        if (!el) continue;
+        if (el.type === "checkbox") el.checked = Boolean(v);
+        else el.value = v;
+      }
+      predict();
+    }
+
+    function formatCountdown(cd) {
+      if (!cd || typeof cd !== "object") return "-";
+      const status = cd.status ?? "n/a";
+      const days = cd.days_remaining ?? cd.days_left ?? cd.days;
+      return days !== undefined ? `${status} (${days}d)` : String(status);
+    }
+
+    async function predict() {
+      const btn = document.getElementById("predictBtn");
+      const status = document.getElementById("statusMsg");
+      btn.disabled = true;
+      status.textContent = "Calculating estimate...";
+      updateLoadShare();
+
+      const payload = {
+        current_units: Math.max(1, num("current_units")),
+        day_of_cycle: num("day_of_cycle"),
+        billing_days: num("billing_days"),
+        season: val("season"),
+        ambient_temp_c: num("ambient_temp_c"),
+        household_size: num("household_size"),
+        ac_count: num("ac_count"),
+        ac_tonnage: num("ac_tonnage"),
+        ac_is_inverter: num("ac_is_inverter"),
+        ac_set_temp_c: num("ac_set_temp_c"),
+        ac_daily_hours: num("ac_daily_hours"),
+        fridge_size_cuft: num("fridge_size_cuft"),
+        fridge_is_inverter: num("fridge_is_inverter"),
+        fan_count: num("fan_count"),
+        fan_is_inverter: num("fan_is_inverter"),
+        fan_daily_hours: num("fan_daily_hours"),
+        room_cooler_count: 0,
+        room_cooler_hours: 0,
+        water_pump_hp: 0.5,
+        water_pump_daily_mins: 30,
+        iron_daily_mins: 25,
+        washing_machine_type: "automatic_cold",
+        washing_runs_per_week: 3,
+        electric_geyser_hours: num("electric_geyser_hours"),
+        electric_heater_hours: num("electric_heater_hours"),
+        microwave_mins_day: 10,
+        kettle_mins_day: 5,
+        dispenser_active: 1,
+        led_lights_count: num("led_lights_count"),
+        led_lights_hours: num("led_lights_hours"),
+        tv_hours: 5,
+        chargers_and_routers_count: 6,
+        laptop_pc_hours: 4,
+        has_ups: 1,
+        daily_load_shedding_hours: 2,
+        sanctioned_kw: num("sanctioned_kw"),
+        protected_eligible: chk("protected_eligible"),
+        lifeline_eligible: chk("lifeline_eligible"),
+        is_tax_filer: chk("is_tax_filer"),
+        use_tou: chk("use_tou"),
+        peak_units: 0,
+        off_peak_units: 0
+      };
+
+      try {
+        const res = await fetch("/predict-bill", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload)
+        });
+        const data = await res.json();
+        if (!res.ok) {
+          const detailMsg = Array.isArray(data.detail)
+            ? data.detail.map(d => `${(d.loc || []).join(".")}: ${d.msg}`).join(" | ")
+            : (data.detail || "Request failed");
+          document.getElementById("adviceBox").textContent = detailMsg;
+          status.textContent = `Error ${res.status}`;
+          return;
+        }
+
+        const pkr = n => "PKR " + Number(n || 0).toLocaleString();
+        const slabLabel = data.predicted_slab || data.current_slab || "Estimate";
+        const jumpTag = data.slab_jump_alert ? " · Slab Jump Alert" : "";
+        document.getElementById("slabBadge").textContent = slabLabel + jumpTag;
+
+        document.getElementById("billVal").textContent = pkr(data.estimated_bill_pkr);
+        document.getElementById("eomVal").textContent = (data.predicted_end_of_cycle_units ?? "-") + " kWh";
+        document.getElementById("mlVal").textContent = (data.model_predicted_monthly_kwh ?? "-") + " kWh";
+        document.getElementById("paceVal").textContent =
+          data.predicted_daily_rate_kwh !== undefined ? `${data.predicted_daily_rate_kwh} kWh/day` : "-";
+
+        document.getElementById("c200Val").textContent = formatCountdown(data.countdown_200);
+        document.getElementById("c300Val").textContent = formatCountdown(data.countdown_300);
+
+        const bd = data.bill_breakdown || {};
+        document.getElementById("bBase").textContent = pkr(bd.base_energy_pkr);
+        document.getElementById("bFixed").textContent = pkr(bd.fixed_charge_pkr);
+        document.getElementById("bAdj").textContent = pkr(bd.adjustments_pkr);
+        document.getElementById("bTax").textContent = pkr(bd.duty_and_tax_pkr);
+
+        document.getElementById("adviceBox").textContent =
+          data.actionable_advice || "No advice returned.";
+        status.textContent = `Updated from /predict-bill (${data.current_slab || ""} → ${data.predicted_slab || ""})`;
+      } catch (err) {
+        status.textContent = "Network error: backend reachable nahi hai.";
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
+    async function copySummary() {
+      const txt = [
+        `LESCO Slab Guard — ${document.getElementById("slabBadge").textContent}`,
+        `Estimated Bill: ${document.getElementById("billVal").textContent}`,
+        `Predicted EOM: ${document.getElementById("eomVal").textContent}`,
+        `Daily Rate: ${document.getElementById("paceVal").textContent}`,
+        `200-Unit Countdown: ${document.getElementById("c200Val").textContent}`,
+        `Advice: ${document.getElementById("adviceBox").textContent}`
+      ].join("\n");
+      try {
+        await navigator.clipboard.writeText(txt);
+        document.getElementById("statusMsg").textContent = "Summary clipboard mein copy ho gayi.";
+      } catch {
+        document.getElementById("statusMsg").textContent = "Clipboard access block hai; Print use kar lo.";
+      }
+    }
+
+    predict();
+  </script>
+</body>
+</html>
