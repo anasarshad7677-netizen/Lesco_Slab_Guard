@@ -1,7 +1,9 @@
+import os
 from pathlib import Path
 import joblib
 import pandas as pd
 from fastapi import FastAPI, HTTPException
+from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
 from app.features import add_physics_features
 from app.schemas import PredictBillRequest, PredictBillResponse
@@ -18,8 +20,6 @@ app.mount("/ui", StaticFiles(directory=STATIC_DIR, html=True), name="ui")
 artifact = joblib.load(MODEL_PATH) if MODEL_PATH.exists() else None
 model = artifact["model"] if artifact else None
 feature_columns = artifact["feature_columns"] if artifact else []
-import os
-from fastapi.middleware.cors import CORSMiddleware
 
 allowed_origins = [
     origin.strip()
@@ -38,12 +38,15 @@ app.add_middleware(
     allow_headers=["Content-Type"],
 )
 
+
 @app.get("/health")
+@app.get("/api/health")
 def health() -> dict:
     return {"status": "ok", "model_loaded": model is not None}
 
 
 @app.post("/predict-bill", response_model=PredictBillResponse)
+@app.post("/api/predict-bill", response_model=PredictBillResponse)
 def predict_bill(req: PredictBillRequest) -> PredictBillResponse:
     if model is None:
         raise HTTPException(
